@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coin watchlist</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:640px;margin:auto;padding:16px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #8884}</style>
+<h1>Coin watchlist</h1>
+<p>Passed basic filters. This is not a buy signal, and any of these can go to zero.</p>
+<p id="info">Loading…</p>
+<table><thead><tr><th>Coin<th>Score<th>Liquidity<th>Checked</tr></thead><tbody id="rows"></tbody></table>
+<script>
+async function load(){
+  try{
+    const d = await (await fetch("data.json?"+Date.now())).json();
+    const ago = t => Math.round((Date.now()/1000-t)/60)+" min ago";
+    info.textContent = `Updated ${ago(d.updated)}. Paper results: ${d.closed} closed trades, $${d.pnl.toFixed(2)}`;
+    rows.replaceChildren(...d.coins.sort((a,b)=>b.score-a.score).map(c=>{
+      const tr = document.createElement("tr"), a = document.createElement("a");
+      a.textContent = c.symbol;
+      if(c.url?.startsWith("https://dexscreener.com/")) a.href = c.url;
+      tr.insertCell().append(a);
+      for(const v of [c.score, "$"+Math.round(c.liquidity).toLocaleString(), ago(c.checked)])
+        tr.insertCell().textContent = v;
+      return tr;
+    }));
+  }catch{ info.textContent = "No data yet."; }
+}
+load(); setInterval(load, 60000);
+</script>
